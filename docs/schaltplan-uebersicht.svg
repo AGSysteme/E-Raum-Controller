@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" font-family="sans-serif" font-size="13">
+  <rect width="960" height="560" fill="#ffffff"/>
+  <text x="20" y="28" font-size="18" font-weight="bold">E-Raum-Controller: Übersicht der Verdrahtung</text>
+  <text x="20" y="46" font-size="12" fill="#555">Blockschaltbild, Details und Pins siehe docs/verdrahtung.md</text>
+
+  <!-- ESP32-EVB -->
+  <rect x="30" y="70" width="250" height="330" fill="#eef4ff" stroke="#3366cc" stroke-width="2" rx="6"/>
+  <text x="50" y="98" font-weight="bold">Olimex ESP32-EVB</text>
+  <text x="50" y="128">GPIO 4  – I²C SDA</text>
+  <text x="50" y="150">GPIO 13 – I²C SCL</text>
+  <text x="50" y="172">GPIO 17 – I²S BCK</text>
+  <text x="50" y="194">GPIO 16 – I²S LCK</text>
+  <text x="50" y="216">GPIO 5  – I²S DIN</text>
+  <text x="50" y="250">3V3 / GND</text>
+  <text x="50" y="290">Ethernet (RMII)</text>
+  <text x="50" y="312">microSD (1-Bit)</text>
+  <text x="50" y="334">Relais 1 / 2 (GPIO 32, 33)</text>
+
+  <!-- MCP23017 -->
+  <rect x="330" y="70" width="180" height="120" fill="#f5f5f5" stroke="#333" stroke-width="2" rx="6"/>
+  <text x="350" y="98" font-weight="bold">MCP23017</text>
+  <text x="350" y="122">I²C-Adresse 0x20</text>
+  <text x="350" y="144">16 Ausgänge (GPA/GPB)</text>
+  <text x="350" y="166">Pull-ups 4,7 kΩ, RESET 10 kΩ</text>
+
+  <!-- LTV-847 -->
+  <rect x="330" y="230" width="180" height="170" fill="#fff7e6" stroke="#cc7700" stroke-width="2" rx="6"/>
+  <text x="350" y="258" font-weight="bold">4× LTV-847</text>
+  <text x="350" y="282">Optokoppler, 16 Kanäle</text>
+  <text x="350" y="306">LED: 470 Ω von MCP</text>
+  <text x="350" y="330">Transistor: AGE-Leitung</text>
+  <text x="350" y="354">gegen AGE-GND</text>
+  <text x="350" y="378">galvanisch getrennt</text>
+
+  <!-- AGE -->
+  <rect x="650" y="230" width="280" height="170" fill="#ffeeee" stroke="#cc3333" stroke-width="2" rx="6"/>
+  <text x="670" y="258" font-weight="bold">AGE-Anlage (24 V)</text>
+  <text x="670" y="282">16 Eingänge: inaktiv 24 V,</text>
+  <text x="670" y="304">aktiv = auf AGE-GND gezogen</text>
+  <text x="670" y="328">Audio-Eingang des Verstärkers</text>
+
+  <!-- PCM5102A -->
+  <rect x="330" y="440" width="250" height="90" fill="#eefaee" stroke="#2e8b57" stroke-width="2" rx="6"/>
+  <text x="350" y="468" font-weight="bold">PCM5102A (I²S-DAC)</text>
+  <text x="350" y="492">Line-Ausgang 3,5 mm</text>
+
+  <!-- Verbindungen -->
+  <line x1="280" y1="128" x2="330" y2="128" stroke="#333" stroke-width="2"/>
+  <line x1="280" y1="150" x2="330" y2="150" stroke="#333" stroke-width="2"/>
+  <text x="290" y="120" font-size="11">SDA</text>
+  <text x="290" y="142" font-size="11">SCL</text>
+
+  <line x1="510" y1="130" x2="650" y2="130" stroke="#999" stroke-dasharray="0"/>
+  <line x1="420" y1="190" x2="420" y2="230" stroke="#333" stroke-width="2"/>
+  <line x1="510" y1="315" x2="650" y2="315" stroke="#cc3333" stroke-width="2"/>
+  <text x="530" y="308" font-size="11">Kanal 1–16</text>
+
+  <line x1="280" y1="172" x2="330" y2="470" stroke="#2e8b57" stroke-width="2"/>
+  <line x1="280" y1="194" x2="330" y2="480" stroke="#2e8b57" stroke-width="2"/>
+  <line x1="280" y1="216" x2="330" y2="490" stroke="#2e8b57" stroke-width="2"/>
+  <text x="290" y="446" font-size="11">BCK / LCK / DIN</text>
+
+  <line x1="580" y1="485" x2="650" y2="420" stroke="#2e8b57" stroke-width="2"/>
+  <text x="600" y="470" font-size="11">Audio</text>
+
+  <text x="20" y="530" font-size="12" fill="#555">Gestrichelt/Versorgung: 3V3 und GND an MCP23017 und PCM5102A. Masse des AGE ist getrennt vom Controller.</text>
+</svg>
