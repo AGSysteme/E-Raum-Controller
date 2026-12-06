@@ -7,6 +7,7 @@
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
 #include <driver/i2s.h>
+#include <Wire.h>
 #include <time.h>
 #include <map>
 #include <set>
@@ -50,6 +51,7 @@ struct PlayJob {
     uint32_t id;
     uint32_t audio;
     bool relayOn[RELAY_COUNT];
+    bool ageOn[AGE_CHANNELS];
     uint32_t maxMs;
     char url[200];
 };
@@ -245,9 +247,60 @@ static void setRelay(int n, bool on) {
     digitalWrite(pin, on ? RELAY_ON : RELAY_OFF);
 }
 
+// ---------- MCP23017: 16 Ausgänge für die AGE-Aufschaltung (über LTV-847) ----------
+// Ausgang k (1..16) = GPA0..7 (k 1..8) bzw. GPB0..7 (k 9..16). LOW = aktiv, HIGH = inaktiv.
+
+static const uint8_t MCP_ADDR = 0x20;
+static bool mcpOk = false;
+static uint8_t mcpOlat[2] = {0xFF, 0xFF};  // alle inaktiv
+
+static bool mcpWrite(uint8_t reg, uint8_t value) {
+    Wire.beginTransmission(MCP_ADDR);
+    Wire.write(reg);
+    Wire.write(value);
+    return Wire.endTransmission() == 0;
+}
+
+static void mcpInit() {
+    Wire.begin(I2C_SDA_PIN, I2C_SCL_PIN, 100000);
+    Wire.beginTransmission(MCP_ADDR);
+    mcpOk = (Wire.endTransmission() == 0);
+    if (!mcpOk) {
+        logLine("MCP23017 nicht gefunden (I²C-Adresse 0x20): AGE-Ausgänge aus");
+        return;
+    }
+    // Erst den Ausgabewert auf inaktiv setzen, dann die Richtung umschalten (kein Impuls)
+    mcpWrite(0x14, 0xFF);  // OLATA
+    mcpWrite(0x15, 0xFF);  // OLATB
+    mcpWrite(0x00, 0x00);  // IODIRA: Ausgänge
+    mcpWrite(0x01, 0x00);  // IODIRB: Ausgänge
+    logLine("MCP23017 bereit: 16 AGE-Ausgänge");
+}
+
+static void setAgeOutput(int channel, bool active) {
+    if (!mcpOk || channel < 1 || channel > AGE_CHANNELS) {
+        return;
+    }
+    int idx = channel - 1;
+    int bank = idx / 8;
+    uint8_t bit = (uint8_t)(1 << (idx % 8));
+    if (active) {
+        mcpOlat[bank] &= (uint8_t)~bit;
+    } else {
+        mcpOlat[bank] |= bit;
+    }
+    mcpWrite(bank == 0 ? 0x14 : 0x15, mcpOlat[bank]);
+}
+
+// Schaltet alle Relais und alle AGE-Ausgänge. on=false gibt alles frei.
 static void setAllRelays(bool on) {
     setRelay(1, on);
     setRelay(2, on);
+    if (!on) {
+        for (int ch = 1; ch <= AGE_CHANNELS; ch++) {
+            setAgeOutput(ch, false);
+        }
+    }
 }
 
 // ---------- Quittungen (werden im Hauptloop veröffentlicht) ----------
@@ -462,6 +515,9 @@ static void playTask(void *param) {
         for (int i = 0; i < RELAY_COUNT; i++) {
             setRelay(i + 1, job->relayOn[i]);
         }
+        for (int ch = 1; ch <= AGE_CHANNELS; ch++) {
+            setAgeOutput(ch, job->ageOn[ch - 1]);
+        }
         queueAck(job->id, "started");
 
         bool ok = playWav(f, job->maxMs);
@@ -532,16 +588,26 @@ static void onMessage(char *topic, byte *payload, unsigned int length) {
         return;
     }
 
+    // pins: 1..16 = AGE-Ausgänge (MCP23017), 101/102 = Relais 1/2 am Board
     JsonArrayConst pins = doc["pins"];
     for (JsonVariantConst p : pins) {
         int pin = p | 0;
-        if (pin < 1 || pin > RELAY_COUNT) {
+        if (pin >= 1 && pin <= AGE_CHANNELS) {
+            if (!mcpOk) {
+                queueAck(id, "error", "MCP23017 nicht verfügbar");
+                return;
+            }
+            job.ageOn[pin - 1] = true;
+        } else if (pin == PIN_RELAY1) {
+            job.relayOn[0] = true;
+        } else if (pin == PIN_RELAY2) {
+            job.relayOn[1] = true;
+        } else {
             char detail[64];
             snprintf(detail, sizeof(detail), "Ausgang %d nicht vorhanden", pin);
             queueAck(id, "error", detail);
             return;
         }
-        job.relayOn[pin - 1] = true;
     }
 
     PlayJob *copy = new PlayJob(job);
@@ -645,6 +711,8 @@ void setup() {
     i2s_driver_install(I2S_NUM_0, &i2sConfig, 0, NULL);
     i2s_set_pin(I2S_NUM_0, &i2sPins);
 #endif
+
+    mcpInit();
 
     // Ethernet mit den Standard-Pins des Olimex-Boards
     ETH.begin();

@@ -22,6 +22,9 @@
 #define RELAY_ON HIGH
 #define RELAY_OFF LOW
 #define RELAY_COUNT 2
+#define PIN_RELAY1 101            // Befehlsnummer für Relais 1 am Board
+#define PIN_RELAY2 102            // Befehlsnummer für Relais 2 am Board
+#define AGE_CHANNELS 16           // AGE-Ausgänge 1..16 über MCP23017 und LTV-847
 
 // Taster (nur Eingang, Pull-up auf der Platine)
 #define BUTTON_PIN 34
@@ -34,7 +37,7 @@
 // AUDIO_BACKEND_PWM = 1: Funktionstest über PWM auf GPIO 4 mit RC-Tiefpass
 //                        (2,2 kΩ in Reihe, 10 nF nach GND), ohne PCM5102A
 // AUDIO_BACKEND_PWM = 0: I²S-Ausgang für PCM5102A (sobald verfügbar)
-#define AUDIO_BACKEND_PWM 1
+#define AUDIO_BACKEND_PWM 0
 #define AUDIO_BACKEND_I2S (!AUDIO_BACKEND_PWM)
 #if AUDIO_BACKEND_PWM
 #define AUDIO_BACKEND_NAME "PWM (Test, GPIO 4)"

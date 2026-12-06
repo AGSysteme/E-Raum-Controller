@@ -4,7 +4,7 @@ Firmware für den Olimex ESP32-EVB mit Ethernet. Der Controller
 
 - empfängt Befehle über MQTT (`ela/<device_id>/cmd`, `stop`) und quittiert sie (`ack`),
 - meldet seinen Status (`ela/<device_id>/status`, retained, Last-Will `offline`),
-- spielt Ansagen von der microSD-Karte ab (Audioausgabe aktuell PWM-Test, später PCM5102A),
+- spielt Ansagen von der microSD-Karte über den PCM5102A ab (I²S),
 - lädt fehlende Ansagen per HTTP nach,
 - löscht Ansagen, die 30 Tage nicht gespielt wurden,
 - stellt sein Logfile per HTTP bereit (`/log`),
@@ -34,8 +34,8 @@ Firmware für den Olimex ESP32-EVB mit Ethernet. Der Controller
 - [x] Aufräumen: Ansagen, die 30 Tage nicht gespielt wurden, werden gelöscht
 - [ ] NTP-Zeit prüfen (Monitor: „Uhrzeit per NTP gesetzt“)
 - [ ] Relais-Polarität am Relais bestätigen
-- [ ] Audio hörbar machen (PWM-Test mit RC-Filter, dann PCM5102A)
-- [ ] MCP23017 und Optokoppler für die 16 Ausgänge ansteuern (Firmware fehlt noch)
+- [ ] Audio über PCM5102A hörbar machen (I²S, GPIO 4/17/5)
+- [x] MCP23017 für die 16 AGE-Ausgänge angesteuert (Firmware, Test nach dem Löten)
 
 ## Einrichtung
 
@@ -65,7 +65,7 @@ Ansage mit Relais 1 abspielen:
 ```
 
 - `audio`: Ansagen-ID, bestimmt den Dateinamen auf der SD-Karte (`AUDIO/0023.WAV`).
-- `pins`: Ausgang 1 oder 2 (Relais 1 oder 2).
+- `pins`: `1`–`16` = AGE-Ausgänge (MCP23017 und LTV-847), `101` = Relais 1, `102` = Relais 2 am Board.
 - `url`: optional. Wird nur geladen, wenn die Datei fehlt.
 
 Quittungen erscheinen unter `ela/eraum-1/ack` mit `started`, `done` oder `error`. Die Oberfläche des Servers schickt Befehle automatisch, sobald eine Maßnahme fällig ist.
@@ -74,6 +74,6 @@ Quittungen erscheinen unter `ela/eraum-1/ack` mit `started`, `done` oder `error`
 
 - **Relais-Polarität:** Die Beispiele nehmen HIGH = eingeschaltet an. Am Relais prüfen.
 - **NTP:** braucht Internetzugang (`pool.ntp.org`). Sonst in `config.h` einen Zeitserver im LAN eintragen.
-- **Audio:** Der interne DAC ist mit Ethernet nicht nutzbar (GPIO 25 und 26 sind Ethernet-Datenleitungen). Bis der PCM5102A da ist, läuft der PWM-Test auf GPIO 4.
+- **Audio:** Der interne DAC ist mit Ethernet nicht nutzbar (GPIO 25 und 26 sind Ethernet-Datenleitungen). Ausgabe läuft über I²S (PCM5102A).
 - **PWM-Test:** GPIO 4 ist bis zum Anschluss des PCM5102A der Testausgang. Danach wird GPIO 4 I²S-BCK.
 - **Netzspannung:** Die Relais am Board sind für Netzspannung ausgelegt. Die Verdrahtung nur mit Fachkenntnis.
