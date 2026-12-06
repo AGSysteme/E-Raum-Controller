@@ -6,10 +6,10 @@
   <!-- ESP32-EVB -->
   <rect x="30" y="70" width="250" height="330" fill="#eef4ff" stroke="#3366cc" stroke-width="2" rx="6"/>
   <text x="50" y="98" font-weight="bold">Olimex ESP32-EVB</text>
-  <text x="50" y="128">GPIO 4  – I²C SDA</text>
-  <text x="50" y="150">GPIO 13 – I²C SCL</text>
-  <text x="50" y="172">GPIO 17 – I²S BCK</text>
-  <text x="50" y="194">GPIO 16 – I²S LCK</text>
+  <text x="50" y="128">GPIO 13 – I²C SDA</text>
+  <text x="50" y="150">GPIO 16 – I²C SCL</text>
+  <text x="50" y="172">GPIO 4  – I²S BCK</text>
+  <text x="50" y="194">GPIO 17 – I²S LCK</text>
   <text x="50" y="216">GPIO 5  – I²S DIN</text>
   <text x="50" y="250">3V3 / GND</text>
   <text x="50" y="290">Ethernet (RMII)</text>

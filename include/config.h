@@ -45,10 +45,14 @@
 #define AUDIO_BACKEND_NAME "I2S (PCM5102A)"
 #endif
 
-// I²S-Pins für den PCM5102A (nur bei AUDIO_BACKEND_PWM = 0 verwendet)
-#define I2S_BCK_PIN 17
-#define I2S_WS_PIN 16
-#define I2S_DOUT_PIN 5
+// I²S-Pins für den PCM5102A (nur bei AUDIO_BACKEND_PWM = 0 verwendet). Siehe docs/pinbelegung.md
+#define I2S_BCK_PIN 4             // UEXT Pin 3 / EXT1 Pin 5
+#define I2S_WS_PIN 17             // UEXT Pin 10 / EXT1 Pin 18
+#define I2S_DOUT_PIN 5            // EXT1 Pin 6, CAN-Anschluss nicht belegen
+
+// I²C für den MCP23017 (Ausgänge 1–16), über UEXT
+#define I2C_SDA_PIN 13            // UEXT Pin 6
+#define I2C_SCL_PIN 16            // UEXT Pin 5
 #define AUDIO_SAMPLE_RATE 16000   // Hz, WAV: 16 Bit signed, mono
 
 // Sicherheitsreserve nach der Ansagendauer (ms), siehe mqtt.md

@@ -1,40 +1,51 @@
 # Pinbelegung: Olimex ESP32-EVB (E-Raum-Controller)
 
-Quellen:
-- Schaltplan `HARDWARE/REV-L/ESP32-EVB_Rev_L.pdf` (GitHub OLIMEX/ESP32-EVB)
-- Beispiel `SOFTWARE/Arduino IDE examples/RELAY/RELAY.ino`
-- Beispiel `SOFTWARE/Arduino IDE examples/MQQT-demos/ESP32-EVB_MQTT_GPIO_ETH/ESP32-EVB_MQTT_GPIO_ETH.ino`
+Die GPIO-Zuordnung stammt aus dem Schaltplan `HARDWARE/REV-L/ESP32-EVB_Rev_L.pdf`
+(GitHub OLIMEX/ESP32-EVB), Seite „ESP32-WROOM-32“ und „Extension“ (EXT1) sowie „UEXT“.
+Dort steht bei jedem GPIO der Netzname, den das Board nutzt.
+
+Weitere Quellen:
+- Beispiel `SOFTWARE/Arduino IDE examples/RELAY/RELAY.ino` (Relais 32/33, Taster 34)
 - Handbuch `DOCS/ESP32-EVB-user-manual.pdf` (SD-Karte im 1-Bit-Modus)
 
-## Belegt durch die Platine
+## Belegt durch das Board
 
-| Funktion | GPIO | Quelle | Hinweis |
+| Funktion | GPIO | Schaltplan-Netz | Hinweis |
 |---|---|---|---|
-| Relais 1 | 32 | RELAY.ino | Polarität im Beispiel nicht eindeutig; Test am Relais nötig |
-| Relais 2 | 33 | RELAY.ino | wie Relais 1 |
-| Taster (User) | 34 | RELAY.ino | nur Eingang, externer Pull-up auf der Platine |
-| Ethernet (RMII) | 19, 21, 22, 25, 26, 27 | Schaltplan (Netznamen TXD0, TX_EN, TXD1, RXD0, RXD1, CRS_DV) | nicht ändern |
-| Ethernet MDC / MDIO | 23 / 18 | Standard LAN8710A (im Beispiel nicht explizit) | nicht ändern |
-| Ethernet Takt | 0 (Eingang vom PHY) | Schaltplan (EMAC_TX_CLK) | nicht ändern |
-| microSD (1-Bit) | CLK 14, CMD 15, DAT0 2 | Schaltplan, Handbuch (1-Bit-Modus) | `SD_MMC.begin(…, true)` |
+| Relais 1 | 32 | `REL1` | HIGH = eingeschaltet (Annahme, am Relais prüfen) |
+| Relais 2 | 33 | `REL2` | wie Relais 1 |
+| Taster | 34 | `BUT1` | nur Eingang |
+| Ethernet Takt | 0 | `XTAL1/CLKIN` | Takt vom PHY, Eingang |
+| Ethernet MDIO / MDC | 18 / 23 | `MDIO(RMII)` / `MDC(RMII)` | nicht ändern |
+| Ethernet Daten | 19, 21, 22, 25, 26, 27 | `EMAC_TXD0`, `EMAC_TX_EN`, `EMAC_TXD1`, `EMAC_RXD0`, `EMAC_RXD1`, `EMAC_RX_CRS_DV` | nicht ändern |
+| microSD (1-Bit) | CLK 14, CMD 15, DAT0 2 | `HS2_CLK`, `HS2_CMD`, `HS2_DATA0` | `SD_MMC.begin(…, true)` |
+| CAN | 5 (TX), 35 (RX) | `CAN-TX`, `CAN-RX` | nicht verwenden, siehe unten |
+| IR | 12 (TX), 39 (RX) | `IR_Transmit`, `IR_RECEIVE` | nicht verwenden |
 
-## Frei für eigene Nutzung (vor dem Löten prüfen)
+## Für eigene Nutzung (EXT1 und UEXT)
 
-| Funktion geplant | GPIO | Hinweis |
-|---|---|---|
-| I²S BCK (PCM5102A) | 17 | nicht vom Ethernet belegt |
-| I²S WS (PCM5102A) | 16 | nicht vom Ethernet belegt |
-| I²S DIN (PCM5102A) | 5 | Strapping-Pin (SDIO-Timing), als Ausgang nach dem Booten unkritisch |
-| PWM-Test-Audio | 4 | Test ohne PCM5102A: 8-Bit-PWM, 2,2 kΩ in Reihe, 10 nF nach GND |
+| Funktion | GPIO | Anschluss | Hinweis |
+|---|---|---|---|
+| I²C SDA (MCP23017) | 13 | UEXT Pin 6, EXT1 Pin 14 | Pull-ups 10 kΩ auf der Platine |
+| I²C SCL (MCP23017) | 16 | UEXT Pin 5, EXT1 Pin 17 | Pull-ups 10 kΩ auf der Platine |
+| I²S BCK (PCM5102A) | 4 | UEXT Pin 3, EXT1 Pin 5 (`U1TXD`) | nicht belegt |
+| I²S LCK (PCM5102A) | 17 | UEXT Pin 10, EXT1 Pin 18 (`SPI_CS`) | nicht belegt |
+| I²S DIN (PCM5102A) | 5 | EXT1 Pin 6 (`CAN-TX`) | CAN-Anschluss nicht belegen, sonst sendet der Transceiver |
+| PWM-Test-Audio | 4 | EXT1 Pin 5 | Übergang: nur solange kein PCM5102A angeschlossen ist |
 
-Der interne DAC (GPIO 25/26) ist nicht nutzbar: Auf diesem Board sind das die Ethernet-Datenleitungen RXD0/RXD1.
+UEXT: Pin 1 = 3,3 V (gefiltert), Pin 2 = GND, Pin 3 = TX, Pin 4 = RX, Pin 5 = SCL, Pin 6 = SDA, Pin 7 = MOSI, Pin 8 = MISO, Pin 9 = SCK, Pin 10 = CS. Der MCP23017 hängt an 3,3 V, GND, SCL und SDA.
 
-Nicht verwenden:
-- GPIO 3 (U0RXD): Der CH340 kann über GPIO 3 mitversorgt werden, wenn er als Ausgang gesetzt ist (Hinweis aus dem FAQ des Herstellers).
-- GPIO 12, 0, 2, 5, 15: Strapping-Pins, Start kann gestört werden.
-- GPIO 34 bis 39: nur Eingang.
+Hinweis: Der UEXT-Anschluss und die Pins von EXT1 sind nicht mit Bauteilen auf dem Board belegt, außer den genannten Netzen.
+
+## Nicht verwenden
+
+- **GPIO 0, 2, 5, 12, 15:** Strapping-Pins, beeinflussen den Start. GPIO 5 wird trotzdem als DIN genutzt, nach dem Start unkritisch. GPIO 2 und 15 sind SD-Karte.
+- **GPIO 34 bis 39:** nur Eingang.
+- **GPIO 1 und 3:** USB-Seriell (CH340). Nicht als Ausgang setzen, sonst wird der CH340 über GPIO 3 mitversorgt (Hinweis aus dem Herstellerhandbuch).
+- **GPIO 25 und 26:** Ethernet-Datenleitungen. Der interne DAC ist deshalb nicht nutzbar.
+- **GPIO 35:** CAN-RX, nur Eingang.
 
 ## Ungeklärt
 
 - Polarität der Relais: „HIGH = eingeschaltet“ ist eine Annahme aus dem Beispiel.
-- Ob die Audio-Ausgabe über den 40-poligen Header oder die UEXT-Leiste geführt wird, ist nicht entschieden.
+- Die Pull-ups auf dem Board für I²C: Werte (10 kΩ) aus dem Schaltplan abgelesen, mit Multimeter prüfen.

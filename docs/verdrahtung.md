@@ -10,13 +10,13 @@ Bauteile: siehe `docs/bom.md` im Repo `Haltestellencontroller` (MCP23017, LTV-84
 ```
  ESP32-EVB (3,3 V Logik)                         AGE-Anlage (24 V)
  ┌──────────────────────┐
- │ GPIO 4  ── SDA ──────┼─┐                       
- │ GPIO 13 ── SCL ──────┼─┼─┐                     
+ │ GPIO 13 ── SDA ──────┼─┐                       
+ │ GPIO 16 ── SCL ──────┼─┼─┐                     
  │ 3V3 ─────────────────┼─┼─┼─ 4,7 kΩ ── 3V3      
  │ GND ─────────────────┼─┼─┼── GND                
  │                      │ │ │                     
- │ GPIO 17 ── BCK ──────┼──┼─┼──► PCM5102A ──► 3,5-mm-Buchse ──► AGE-Verstärker
- │ GPIO 16 ── LCK ──────┼──┼─┼──►  (Audio)      
+ │ GPIO 4  ── BCK ──────┼──┼─┼──► PCM5102A ──► 3,5-mm-Buchse ──► AGE-Verstärker
+ │ GPIO 17 ── LCK ──────┼──┼─┼──►  (Audio)      
  │ GPIO 5  ── DIN ──────┼──┼─┼──►               
  └──────────────────────┘ │ │                     
                           ▼ ▼                     
@@ -33,20 +33,17 @@ Bauteile: siehe `docs/bom.md` im Repo `Haltestellencontroller` (MCP23017, LTV-84
 
 | ESP32 (E-Raum) | Funktion | Verbindung |
 |---|---|---|
-| GPIO 4 | I²C SDA | MCP23017 Pin 13 (SDA), 4,7 kΩ nach 3V3 |
-| GPIO 13 | I²C SCL | MCP23017 Pin 12 (SCL), 4,7 kΩ nach 3V3 |
-| GPIO 17 | I²S BCK | PCM5102A BCK |
-| GPIO 16 | I²S LCK (WS) | PCM5102A LCK |
+| GPIO 13 | I²C SDA (UEXT Pin 6) | MCP23017 Pin 13 (SDA), Board-Pull-up 10 kΩ |
+| GPIO 16 | I²C SCL (UEXT Pin 5) | MCP23017 Pin 12 (SCL), Board-Pull-up 10 kΩ |
+| GPIO 4 | I²S BCK (UEXT Pin 3) | PCM5102A BCK |
+| GPIO 17 | I²S LCK (WS, UEXT Pin 10) | PCM5102A LCK |
 | GPIO 5 | I²S DIN | PCM5102A DIN |
 | 3V3 | Versorgung | MCP23017 Pin 9 (VDD), PCM5102A VIN |
 | GND | Masse | MCP23017 Pin 10 (VSS), PCM5102A GND, alle LED-Kathoden |
 
-**Hinweis zur Belegung:** Die Ethernet-Schnittstelle des Boards nutzt GPIO 18, 19, 21, 22, 23,
-25, 26 und 27. Der I²C-Bus liegt deshalb auf 4 und 13. GPIO 4 ist im Programm bisher der
-PWM-Testausgang. Dieser Test ist überflüssig, sobald der PCM5102A angeschlossen ist.
+**Hinweis zur Belegung:** Die Pins stammen aus dem Schaltplan des Boards (siehe `docs/pinbelegung.md`). I²C liegt auf UEXT (GPIO 13 und 16), die I²S-Pins auf UEXT und EXT1 (GPIO 4, 17 und 5). GPIO 5 ist mit dem CAN-Transceiver verbunden: den CAN-Anschluss des Boards nicht belegen.
 
-Die Datei `include/config.h` muss vor dem Einbau angepasst werden: I²C-Pins 4/13 eintragen,
-PWM-Test ausschalten. Die I²S-Pins (17, 16, 5) stimmen bereits.
+Die Datei `include/config.h` ist bereits angepasst: I²C 13/16, I²S 4/17/5. Der PWM-Test auf GPIO 4 wird ausgeschaltet, sobald der PCM5102A angeschlossen ist.
 
 ## 3. MCP23017 (16 Ausgänge)
 
@@ -55,8 +52,8 @@ PWM-Test ausschalten. Die I²S-Pins (17, 16, 5) stimmen bereits.
 | 1–8 | GPB0–GPB7 | Kanal 9–16 über 470 Ω zur LED |
 | 9 | VDD | 3V3, 100 nF nach GND |
 | 10 | VSS | GND |
-| 12 | SCL | GPIO 13, 4,7 kΩ nach 3V3 |
-| 13 | SDA | GPIO 4, 4,7 kΩ nach 3V3 |
+| 12 | SCL | GPIO 16 (UEXT Pin 5) |
+| 13 | SDA | GPIO 13 (UEXT Pin 6) |
 | 15, 16, 17 | A0, A1, A2 | alle nach GND (Adresse 0x20) |
 | 18 | RESET | 10 kΩ nach 3V3 |
 | 21–28 | GPA0–GPA7 | Kanal 1–8 über 470 Ω zur LED |
@@ -93,7 +90,7 @@ Der LED-Vorwiderstand (470 Ω) liegt zwischen MCP-Pin und LED-Anode. Die Kathode
 | Größe | Wert | Begründung |
 |---|---|---|
 | LED-Vorwiderstand | 470 Ω | (3,3 V − 1,2 V) / 470 Ω ≈ 4,5 mA, sicher für den MCP23017 |
-| I²C-Pull-ups | 4,7 kΩ je Leitung | Standard für 3,3 V und kurze Leitungen |
+| I²C-Pull-ups | keine zusätzlichen nötig | Board hat 10 kΩ an UEXT |
 | RESET-Pull-up | 10 kΩ | MCP23017 aktiv halten |
 | Entkopplung | 100 nF am MCP23017 | Störungen unterdrücken |
 | Kollektorstrom | Ziel ≤ 5 mA | Der AGE-Eingang zieht die Leitung mit seinem Pull-up auf 24 V. Strom ist Pull-up-abhängig. |
@@ -110,8 +107,8 @@ Der LED-Vorwiderstand (470 Ω) liegt zwischen MCP-Pin und LED-Anode. Die Kathode
 |---|---|
 | VIN | 3V3 |
 | GND | GND |
-| LCK | GPIO 16 |
-| BCK | GPIO 17 |
+| LCK | GPIO 17 |
+| BCK | GPIO 4 |
 | DIN | GPIO 5 |
 | SCK | GND (interner PLL-Takt) |
 | Ausgang (3,5-mm-Buchse) | Line-Eingang des AGE-Verstärkers, geschirmtes Kabel, Schirm an GND |

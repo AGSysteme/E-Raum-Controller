@@ -75,5 +75,5 @@ Quittungen erscheinen unter `ela/eraum-1/ack` mit `started`, `done` oder `error`
 - **Relais-Polarität:** Die Beispiele nehmen HIGH = eingeschaltet an. Am Relais prüfen.
 - **NTP:** braucht Internetzugang (`pool.ntp.org`). Sonst in `config.h` einen Zeitserver im LAN eintragen.
 - **Audio:** Der interne DAC ist mit Ethernet nicht nutzbar (GPIO 25 und 26 sind Ethernet-Datenleitungen). Bis der PCM5102A da ist, läuft der PWM-Test auf GPIO 4.
-- **I²C-Pins:** Die Verdrahtung sieht SDA auf GPIO 4 und SCL auf GPIO 13 vor. Die Konfiguration im Programm muss noch angepasst werden, sobald der PWM-Test abgeschaltet ist.
+- **PWM-Test:** GPIO 4 ist bis zum Anschluss des PCM5102A der Testausgang. Danach wird GPIO 4 I²S-BCK.
 - **Netzspannung:** Die Relais am Board sind für Netzspannung ausgelegt. Die Verdrahtung nur mit Fachkenntnis.
