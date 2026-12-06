@@ -263,6 +263,20 @@ static bool mcpWrite(uint8_t reg, uint8_t value) {
 
 static void mcpInit() {
     Wire.begin(I2C_SDA_PIN, I2C_SCL_PIN, 100000);
+
+    // Diagnose: alle Adressen am Bus ausgeben (MCP23017 erscheint als 0x20)
+    int found = 0;
+    for (uint8_t addr = 1; addr < 127; addr++) {
+        Wire.beginTransmission(addr);
+        if (Wire.endTransmission() == 0) {
+            logLine(String("I²C-Gerät gefunden: 0x") + String(addr, HEX));
+            found++;
+        }
+    }
+    if (found == 0) {
+        logLine("I²C-Bus: kein Gerät gefunden (SDA/SCL, Versorgung, RESET prüfen)");
+    }
+
     Wire.beginTransmission(MCP_ADDR);
     mcpOk = (Wire.endTransmission() == 0);
     if (!mcpOk) {
