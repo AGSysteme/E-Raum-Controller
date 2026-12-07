@@ -82,8 +82,8 @@ Je Kanal k verbinden:
 Der LED-Vorwiderstand (470 Ω) liegt zwischen MCP-Pin und LED-Anode. Die Kathode geht an GND.
 
 **Schaltverhalten:**
-- MCP-Ausgang LOW: LED leuchtet, Transistor leitet, AGE-Leitung wird auf AGE-GND gezogen → **aktiv**.
-- MCP-Ausgang HIGH oder keine Versorgung: LED aus, Transistor sperrt → **inaktiv** (24 V).
+- MCP-Ausgang HIGH (3,3 V): LED leuchtet, Transistor leitet, AGE-Leitung wird auf AGE-GND gezogen → **aktiv**.
+- MCP-Ausgang LOW oder keine Versorgung: LED aus, Transistor sperrt → **inaktiv** (24 V).
 
 ## 5. Werte und Prüfungen
 

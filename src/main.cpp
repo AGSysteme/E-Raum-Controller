@@ -248,11 +248,13 @@ static void setRelay(int n, bool on) {
 }
 
 // ---------- MCP23017: 16 Ausgänge für die AGE-Aufschaltung (über LTV-847) ----------
-// Ausgang k (1..16) = GPA0..7 (k 1..8) bzw. GPB0..7 (k 9..16). LOW = aktiv, HIGH = inaktiv.
+// Ausgang k (1..16) = GPA0..7 (k 1..8) bzw. GPB0..7 (k 9..16).
+// Verdrahtung: MCP-Pin -> 470 Ω -> LED-Anode, LED-Kathode an GND.
+// HIGH = LED an = AGE-Leitung auf GND = aktiv. LOW = inaktiv (auch ohne Versorgung).
 
 static const uint8_t MCP_ADDR = 0x20;
 static bool mcpOk = false;
-static uint8_t mcpOlat[2] = {0xFF, 0xFF};  // alle inaktiv
+static uint8_t mcpOlat[2] = {0x00, 0x00};  // alle inaktiv
 
 static bool mcpWrite(uint8_t reg, uint8_t value) {
     Wire.beginTransmission(MCP_ADDR);
@@ -283,9 +285,9 @@ static void mcpInit() {
         logLine("MCP23017 nicht gefunden (I²C-Adresse 0x20): AGE-Ausgänge aus");
         return;
     }
-    // Erst den Ausgabewert auf inaktiv setzen, dann die Richtung umschalten (kein Impuls)
-    mcpWrite(0x14, 0xFF);  // OLATA
-    mcpWrite(0x15, 0xFF);  // OLATB
+    // Erst den Ausgabewert auf inaktiv (LOW) setzen, dann die Richtung umschalten (kein Impuls)
+    mcpWrite(0x14, 0x00);  // OLATA
+    mcpWrite(0x15, 0x00);  // OLATB
     mcpWrite(0x00, 0x00);  // IODIRA: Ausgänge
     mcpWrite(0x01, 0x00);  // IODIRB: Ausgänge
     logLine("MCP23017 bereit: 16 AGE-Ausgänge");
@@ -299,9 +301,9 @@ static void setAgeOutput(int channel, bool active) {
     int bank = idx / 8;
     uint8_t bit = (uint8_t)(1 << (idx % 8));
     if (active) {
-        mcpOlat[bank] &= (uint8_t)~bit;
-    } else {
         mcpOlat[bank] |= bit;
+    } else {
+        mcpOlat[bank] &= (uint8_t)~bit;
     }
     mcpWrite(bank == 0 ? 0x14 : 0x15, mcpOlat[bank]);
 }
