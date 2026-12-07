@@ -519,8 +519,12 @@ static void playTask(void *param) {
     snprintf(path, sizeof(path), "%s/%04u.WAV", AUDIO_DIR, (unsigned)job->audio);
 
     if (!SD_MMC.exists(path)) {
-        if (job->url[0] == '\0' || !downloadFile(job->url, path)) {
-            queueAck(job->id, "error", "Ansagedatei fehlt und Download fehlgeschlagen");
+        if (job->url[0] == '\0') {
+            queueAck(job->id, "error", "Ansagedatei fehlt auf der SD und keine URL im Befehl");
+            goto finish;
+        }
+        if (!downloadFile(job->url, path)) {
+            queueAck(job->id, "error", "Download der Ansage fehlgeschlagen (Grund im Log)");
             goto finish;
         }
     }
