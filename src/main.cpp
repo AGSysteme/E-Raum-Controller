@@ -300,12 +300,18 @@ static void setAgeOutput(int channel, bool active) {
     int idx = channel - 1;
     int bank = idx / 8;
     uint8_t bit = (uint8_t)(1 << (idx % 8));
+    bool wasActive = (mcpOlat[bank] & bit) != 0;
+    if (wasActive == active) {
+        return;  // kein Wechsel, nichts zu tun und nichts zu loggen
+    }
     if (active) {
         mcpOlat[bank] |= bit;
     } else {
         mcpOlat[bank] &= (uint8_t)~bit;
     }
     mcpWrite(bank == 0 ? 0x14 : 0x15, mcpOlat[bank]);
+    logLine(String("AGE-Ausgang ") + String(channel) + " (" + (bank == 0 ? "GPA" : "GPB")
+            + String(idx % 8) + ") " + (active ? "aktiv" : "inaktiv"));
 }
 
 // Schaltet alle Relais und alle AGE-Ausgänge. on=false gibt alles frei.
